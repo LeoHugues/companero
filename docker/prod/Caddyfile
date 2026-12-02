@@ -1,0 +1,42 @@
+# FrankenPHP (production). Le HTTPS est géré par le proxy de Coolify (Traefik).
+# Équivalent de deploy/nginx.conf.
+{
+	frankenphp
+	auto_https off
+	admin off
+}
+
+:8080 {
+	root * /app/public
+	encode zstd gzip
+
+	header -Server
+
+	# Les assets compilés ont une empreinte dans leur nom : ils peuvent rester en cache longtemps.
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	# L'APK de l'appli Android et sa description (volume /app/var/apk) :
+	# jamais en cache, les téléphones y cherchent leurs mises à jour.
+	@app path /companero.apk /companero-apk.json
+	handle @app {
+		root * /app/var/apk
+		header Cache-Control "no-cache"
+		header /companero.apk Content-Type application/vnd.android.package-archive
+		file_server
+	}
+
+	@hidden {
+		path */.*
+		not path /.well-known/*
+	}
+	respond @hidden 403
+
+	@php {
+		path *.php
+		not path /index.php
+	}
+	respond @php 404
+
+	php_server
+}

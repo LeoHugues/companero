@@ -1,0 +1,15 @@
+.git
+.github
+.tools
+dist
+android
+var
+vendor
+node_modules
+.env.local
+.env.*.local
+public/bundles
+public/assets
+public/native
+public/companero.apk
+public/companero-apk.json
