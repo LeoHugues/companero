@@ -153,10 +153,13 @@ jobs:
           path: ${{ runner.temp }}/release/
           retention-days: 30
 
+  # Désactivé : la production est désormais hébergée par Coolify (Dockerfile docker/prod/Dockerfile).
+  # Ce job déployait par SSH avec scripts/deploy.sh vers l'ancienne installation, qui n'existe plus.
+  # L'APK compilé reste disponible dans les artefacts « android-release » de la CI.
   deploy:
     name: Mise en production
     needs: [tests, android]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: false
     runs-on: ubuntu-latest
     # Un déploiement à la fois, dans l'ordre des pushes.
     concurrency:
