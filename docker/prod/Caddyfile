@@ -32,10 +32,8 @@
 	}
 	respond @hidden 403
 
-	@php {
-		path *.php
-		not path /index.php
-	}
+	# Aucun fichier PHP accessible directement (index.php est appelé en interne par php_server)
+	@php path *.php /index.php/*
 	respond @php 404
 
 	php_server
